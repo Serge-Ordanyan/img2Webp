@@ -7,26 +7,20 @@ use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 use webp::Encoder;
 
-/// Simple CLI to convert images to WebP
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
 struct Args {
-    /// Input file or directory
     input: PathBuf,
 
-    /// Output directory (default: ./webp)
     #[arg(short, long, default_value = "webp")]
     out: PathBuf,
 
-    /// Quality 0.0-100.0 (default: 90.0)
     #[arg(short, long, default_value_t = 90.0)]
     quality: f32,
 
-    /// Overwrite existing files
     #[arg(short, long, default_value_t = false)]
     force: bool,
 
-    /// Use parallel processing (enabled by default)
     #[arg(long, default_value_t = true)]
     parallel: bool,
 }
@@ -60,11 +54,9 @@ fn convert_file(path: &Path, out_dir: &Path, quality: f32, force: bool) -> Resul
 
     let (rgba_raw, w, h) = to_rgba8_vec(dyn_img);
 
-    // Encode to webp
     let encoder = Encoder::from_rgba(&rgba_raw, w, h);
     let webp_data = encoder.encode(quality);
 
-    // write file
     fs::create_dir_all(out_dir).map_err(|e| format!("Failed to create out dir: {}", e))?;
     fs::write(&out_path, webp_data.as_ref())
         .map_err(|e| format!("Write error {:?}: {}", out_path, e))?;
@@ -83,7 +75,6 @@ fn collect_input_files(input: &Path) -> Vec<PathBuf> {
             .filter_map(|e| e.ok())
             .filter(|e| e.path().is_file())
         {
-            // Accept common image extensions
             if let Some(ext) = entry.path().extension().and_then(|s| s.to_str()) {
                 let ext = ext.to_lowercase();
                 if matches!(
